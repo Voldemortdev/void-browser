@@ -1,0 +1,14 @@
+{
+  "name": "void-browser",
+  "productName": "Void",
+  "version": "1.0.0",
+  "private": true,
+  "main": "main.js",
+  "description": "A private browser that forgets everything when you close it",
+  "author": "Noor Butt",
+  "license": "MIT",
+  "repository": "Voldemortdev/void-browser",
+  "dependencies": {
+    "@ghostery/adblocker-electron": "2.20.6"
+  }
+}

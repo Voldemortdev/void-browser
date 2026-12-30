@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:">
+<title>Void</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="watermark">&copy; 2026 Noor Butt. MIT licence.</div>
+
+<section id="lock">
+  <div class="drag"></div>
+  <form id="lock-form" class="stage">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 5h6l8 17 8-17h6L16 30z"/><circle cx="16" cy="7.5" r="4"/></svg>
+    <h1>Void</h1>
+    <p id="lock-text"></p>
+    <div class="fields">
+      <input id="password" class="field" type="password" aria-label="Password" placeholder="Password" autocomplete="off">
+      <input id="confirm" class="field" type="password" aria-label="Repeat password" placeholder="Repeat password" autocomplete="off" hidden>
+      <button type="submit" class="solid">Open</button>
+    </div>
+    <p id="lock-error" role="alert"></p>
+  </form>
+</section>
+
+<div id="main" hidden>
+  <header>
+    <div id="tabbar">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 5h6l8 17 8-17h6L16 30z"/><circle cx="16" cy="7.5" r="4"/></svg>
+      <div id="tabs"></div>
+      <button id="new" class="icon" title="New tab (Ctrl+T)" aria-label="New tab"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>
+    </div>
+    <div id="toolbar">
+      <button id="back" class="icon" title="Back (Alt+Left)" aria-label="Back"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+      <button id="forward" class="icon" title="Forward (Alt+Right)" aria-label="Forward"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+      <button id="reload" class="icon" title="Reload (Ctrl+R)" aria-label="Reload"><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2v3h-3"/></svg></button>
+      <form id="address-form"><input id="address" aria-label="Address" placeholder="Search or type an address" autocomplete="off" spellcheck="false"></form>
+      <canvas id="strip" title="Each coloured line is an ad or tracker being blocked" aria-hidden="true"></canvas>
+      <span id="blocker"></span>
+      <button id="vpn"></button>
+      <button id="settings-open" class="icon" title="Settings" aria-label="Settings"><svg viewBox="0 0 16 16"><path d="M1.5 5h7M12.500 5h2M1.500 11h2M7.500 11h7"/><circle cx="10.500" cy="5" r="2"/><circle cx="5.500" cy="11" r="2"/></svg></button>
+      <button id="panic" class="bracket" title="Close and wipe everything (Ctrl+Shift+Q, works from any app)">Panic</button>
+    </div>
+    <div id="progress" hidden></div>
+  </header>
+  <main>
+    <dl id="readout">
+      <div><dt>Time</dt><dd id="time"></dd></div>
+      <div><dt>Session</dt><dd id="session"></dd></div>
+      <div><dt>Connection</dt><dd id="connection"></dd></div>
+      <div><dt>Ads and trackers blocked</dt><dd id="count">0</dd></div>
+    </dl>
+    <div class="stage">
+      <h2 id="headline"><span>Browse freely,</span><br>gone when you close it.</h2>
+      <h2 id="page-title" hidden></h2>
+      <form id="start-form" class="fields">
+        <input id="start" class="field" aria-label="Search or type an address" placeholder="Search DuckDuckGo or type an address" autocomplete="off" spellcheck="false">
+        <button type="submit" class="solid">Go</button>
+      </form>
+      <nav id="links" aria-label="Quick links"></nav>
+      <p id="page-text"></p>
+      <button id="update" hidden></button>
+      <div id="vpn-actions" hidden>
+        <button id="vpn-connect" class="solid">Connect</button>
+        <button id="vpn-find" class="solid">Find Psiphon on this PC</button>
+        <button id="vpn-get" class="bracket">Get Psiphon</button>
+        <button id="vpn-skip" class="bracket">Browse without VPN</button>
+      </div>
+    </div>
+    <span id="pointer-x" class="corner" aria-hidden="true">X: 0</span>
+    <span id="pointer-y" class="corner" aria-hidden="true">Y: 0</span>
+    <section id="settings" aria-label="Settings" hidden>
+      <div class="sheet">
+        <div class="sheet-head"><h2>Settings</h2><button id="settings-close" class="bracket">Close</button></div>
+        <h3>Privacy</h3>
+        <div class="row"><div><span class="name">Password</span><p>You need it every time you open or unlock Void.</p></div><div class="control"><form id="password-form"><input id="pw-current" type="password" aria-label="Current password" placeholder="Current password" autocomplete="off"><input id="pw-next" type="password" aria-label="New password" placeholder="New password" autocomplete="off"><input id="pw-repeat" type="password" aria-label="Repeat new password" placeholder="Repeat new password" autocomplete="off"><button type="submit" class="solid">Change password</button></form><p id="pw-note" class="note" role="status"></p></div></div>
+        <div class="row"><div><label for="set-lockAfter" class="name">Lock when away</label><p>Asks for the password again when the PC has not been used for a while. Your tabs stay open.</p></div><div class="control"><select id="set-lockAfter"><option value="0">Never</option><option value="1">After 1 minute</option><option value="5">After 5 minutes</option><option value="15">After 15 minutes</option><option value="30">After 30 minutes</option></select><button id="lock-now" class="bracket">Lock now</button></div></div>
+        <div class="row"><div><label for="set-panicKey" class="name">Panic key</label><p>Closes Void and wipes everything, from any program.</p></div><div class="control"><select id="set-panicKey"><option value="Ctrl+Shift+Q">Ctrl+Shift+Q</option><option value="Ctrl+Shift+X">Ctrl+Shift+X</option><option value="Ctrl+Alt+Q">Ctrl+Alt+Q</option><option value="F9">F9</option></select></div></div>
+        <div class="row"><div><label for="set-adBlocker" class="name">Block ads and trackers</label><p>Turn this off if a website does not work, then reload the page.</p></div><div class="control"><input id="set-adBlocker" type="checkbox" class="switch"></div></div>
+        <h3>VPN</h3>
+        <div class="row"><div><label for="set-autoVpn" class="name">Connect when Void opens</label><p>Starts Psiphon after you enter your password.</p></div><div class="control"><input id="set-autoVpn" type="checkbox" class="switch"></div></div>
+        <div class="row"><div><span class="name">Psiphon program</span><p><span id="psiphon-path"></span></p></div><div class="control"><button id="psiphon-pick" class="bracket">Choose file</button></div></div>
+        <h3>New tab</h3>
+        <div class="row"><div><label for="set-search" class="name">Search with</label><p>Used when you type words and not an address.</p></div><div class="control"><select id="set-search"><option value="DuckDuckGo">DuckDuckGo</option><option value="Google">Google</option><option value="Bing">Bing</option><option value="Brave">Brave</option></select></div></div>
+        <div class="row"><div><span class="name">Quick links</span><p>Saved on this PC, so leave out websites you want to keep private.</p></div><div class="control"><div id="link-list"></div><div class="buttons"><button id="link-add" class="bracket">Add link</button><button id="link-save" class="solid">Save links</button></div><p id="link-note" class="note" role="status"></p></div></div>
+        <h3>Appearance</h3>
+        <div class="row"><div><label for="set-accent" class="name">Accent colour</label><p>Used for highlights and warnings.</p></div><div class="control"><select id="set-accent"><option value="orange">Orange</option><option value="ice">Ice blue</option><option value="violet">Violet</option><option value="green">Green</option><option value="white">White</option></select></div></div>
+        <div class="row"><div><label for="set-animation" class="name">Animation</label><p>Turn off to use less battery.</p></div><div class="control"><input id="set-animation" type="checkbox" class="switch"></div></div>
+        <p id="settings-note" class="note" role="status"></p>
+        <p id="about"></p>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="ui.js"></script>
+<script src="scene.js"></script>
+</body>
+</html>
